@@ -1,0 +1,1250 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sustainability LMS</title>
+    <!-- Google Fonts: Cairo (Arabic) & Poppins (English) -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;800&family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        /* CSS Variables - Light Theme */
+        :root {
+            --primary: #4DB6D6;
+            --dark: #1E5FAF;
+            --accent: #D4AF37;
+            --bg: #F5F9FC;
+            --text: #333333;
+            --card-bg: rgba(255, 255, 255, 0.75);
+            --border: rgba(255, 255, 255, 0.5);
+            --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+            --danger: #e74c3c;
+            --success: #2ecc71;
+            --transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            --glow: 0;
+        }
+
+        /* CSS Variables - Dark Theme */
+        [data-theme="dark"] {
+            --primary: #4DB6D6;
+            --dark: #0A192F;
+            --accent: #E5C158;
+            --bg: #121212;
+            --text: #F1F5F9;
+            --card-bg: rgba(30, 41, 59, 0.75);
+            --border: rgba(255, 255, 255, 0.05);
+            --shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.6);
+            --danger: #ef4444;
+            --success: #10b981;
+            --glow: 0 0 15px rgba(77, 182, 214, 0.4);
+        }
+
+        /* Global Normalize & Typography */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Set base font to Poppins for English, and fallback to Cairo for Arabic */
+        body {
+            font-family: 'Poppins', 'Cairo', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            transition: var(--transition);
+            min-height: 100vh;
+            overflow-x: hidden;
+            /* Subtle background accents */
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(77, 182, 214, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(212, 175, 55, 0.05) 0%, transparent 20%);
+        }
+
+        /* When language is Arabic, prioritize Cairo font */
+        html[dir="rtl"] body {
+            font-family: 'Cairo', 'Poppins', sans-serif;
+        }
+
+        /* RTL Layout Support */
+        html[dir="rtl"] {
+            text-align: right;
+        }
+
+        /* Language Toggle Classes */
+        [data-lang="ar"] .en-only {
+            display: none !important;
+        }
+
+        [data-lang="en"] .ar-only {
+            display: none !important;
+        }
+
+        /* Utility Classes */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Soft Glassmorphism */
+        .glass {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            border-radius: 16px;
+        }
+
+        /* 3D Modern Effects */
+        .hover-3d {
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+
+        .hover-3d:hover {
+            transform: translateY(-8px) rotateX(4deg) rotateY(-4deg);
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.15), var(--glow);
+        }
+
+        [data-theme="dark"] .hover-3d:hover {
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.4), var(--glow);
+        }
+
+        /* Ripple Effect for Buttons */
+        .ripple {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ripple::after {
+            content: "";
+            position: absolute;
+            background: rgba(255, 255, 255, 0.4);
+            display: block;
+            border-radius: 50%;
+            width: 100px;
+            height: 100px;
+            margin-top: -50px;
+            margin-left: -50px;
+            opacity: 0;
+            transition: all 0.6s;
+        }
+
+        .ripple:active::after {
+            opacity: 1;
+            transition: 0s;
+            transform: scale(0);
+        }
+
+        /* Header */
+        header {
+            padding: 1rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-radius: 0 0 20px 20px;
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-shadow: 0 2px 10px rgba(77, 182, 214, 0.3);
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        /* Inputs & Buttons */
+        select,
+        button,
+        input {
+            font-family: inherit;
+            outline: none;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.6rem 1.2rem;
+            background: var(--card-bg);
+            color: var(--text);
+            transition: var(--transition);
+        }
+
+        button {
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: var(--glow);
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: var(--dark);
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: white;
+            border: none;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+            border: none;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+            box-shadow: 0 0 15px rgba(231, 76, 60, 0.4);
+        }
+
+        /* User Specific UI */
+        .role-admin,
+        .role-instructor {
+            display: none;
+        }
+
+        [data-role="admin"] .role-admin,
+        [data-role="instructor"] .role-instructor {
+            display: flex;
+        }
+
+        [data-role="admin"] .manage-only {
+            display: block;
+        }
+
+        [data-role="student"] .manage-only {
+            display: none;
+        }
+
+        [data-role="instructor"] .manage-only {
+            display: block;
+        }
+
+        /* Dashboard Grid Layout */
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 2.5rem;
+            padding: 0 3rem 3rem 3rem;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        @media(max-width: 992px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                padding: 1rem;
+            }
+
+            .controls {
+                flex-wrap: wrap;
+                justify-content: flex-end;
+            }
+        }
+
+        /* Panel Settings */
+        .panel {
+            padding: 2.5rem 2rem;
+            flex-direction: column;
+            gap: 1.5rem;
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+
+        .panel h2 {
+            font-size: 1.3rem;
+            color: var(--dark);
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 0.5rem;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+
+        [data-theme="dark"] .panel h2 {
+            color: var(--text);
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text);
+            opacity: 0.9;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+        }
+
+        /* Main Content Grid */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        /* Floating Course Card */
+        .course-card {
+            padding: 1.8rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            border-top: 4px solid var(--primary);
+        }
+
+        /* Floating Animation */
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-8px);
+            }
+
+            100% {
+                transform: translateY(0px);
+            }
+        }
+
+        .course-card h3 {
+            font-size: 1.3rem;
+            color: var(--dark);
+            font-weight: 600;
+        }
+
+        [data-theme="dark"] .course-card h3 {
+            color: var(--text);
+        }
+
+        .course-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: var(--text);
+            opacity: 0.7;
+            margin-top: auto;
+        }
+
+        /* Advanced Animated Progress Bar */
+        .progress-wrapper {
+            width: 100%;
+            height: 10px;
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] .progress-wrapper {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            width: 0%;
+            border-radius: 10px;
+            transition: width 1.2s cubic-bezier(0.1, 0.9, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Shimmer effect inside progress bar */
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transform: translateX(-100%);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        .card-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 1rem;
+            gap: 0.5rem;
+        }
+
+        /* Course Detail View */
+        .course-details {
+            padding: 2.5rem;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modules-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .module-block {
+            padding: 1.5rem;
+            border-left: 4px solid var(--primary);
+            background: rgba(0, 0, 0, 0.01);
+            transition: var(--transition);
+        }
+
+        [data-theme="dark"] .module-block {
+            background: rgba(255, 255, 255, 0.01);
+        }
+
+        html[dir="rtl"] .module-block {
+            border-left: none;
+            border-right: 4px solid var(--primary);
+        }
+
+        .module-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .module-header h4 {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .lesson-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin-inline-start: 1.5rem;
+        }
+
+        .lesson-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.2rem;
+            background: rgba(0, 0, 0, 0.02);
+            border-radius: 10px;
+            transition: var(--transition);
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        [data-theme="dark"] .lesson-item {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .lesson-item:hover {
+            background: rgba(77, 182, 214, 0.08);
+            transform: translateX(8px);
+            border-color: rgba(77, 182, 214, 0.3);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        html[dir="rtl"] .lesson-item:hover {
+            transform: translateX(-8px);
+        }
+
+        .lesson-title-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .status-circle {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            background: transparent;
+        }
+
+        .status-circle.completed {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        .status-circle.completed::after {
+            content: '✓';
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(6px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-card {
+            width: 90%;
+            max-width: 550px;
+            padding: 2.5rem;
+            transform: scale(0.9) translateY(20px);
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active .modal-card {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 1.5rem;
+            color: var(--dark);
+        }
+
+        [data-theme="dark"] .modal-card h3 {
+            color: var(--text);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+
+        /* Lesson Viewer Specifics */
+        .viewer-area {
+            background: rgba(0, 0, 0, 0.03);
+            border-radius: 12px;
+            min-height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 2rem;
+            border: 1px dashed var(--primary);
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        [data-theme="dark"] .viewer-area {
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        /* Quiz Specifics */
+        .quiz-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.02);
+            border-radius: 8px;
+            margin-bottom: 0.8rem;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid transparent;
+        }
+
+        [data-theme="dark"] .quiz-option {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .quiz-option:hover {
+            background: rgba(77, 182, 214, 0.1);
+            border-color: var(--primary);
+        }
+    </style>
+</head>
+
+<body data-lang="en" data-theme="light" data-role="student">
+
+    <!-- Header Area -->
+    <header class="glass">
+        <div class="logo">
+            <!-- Simple animated SVG logo -->
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round" style="color:var(--primary)">
+                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+            </svg>
+            <span class="en-only">Sustainability LMS</span>
+            <span class="ar-only">منصة الاستدامة التعليمية</span>
+        </div>
+        <div class="controls">
+            <select id="selRole">
+                <option value="student">Student / طالب</option>
+                <option value="instructor">Instructor / معلم</option>
+                <option value="admin">Admin / مسؤول</option>
+            </select>
+            <button id="btnLang" class="ripple">AR</button>
+            <button id="btnTheme" class="ripple">🌙</button>
+        </div>
+    </header>
+
+    <!-- Main Dashboard Application -->
+    <div class="dashboard-container">
+
+        <!-- Sidebar - Create Course (Admin & Instructor only) -->
+        <aside class="panel glass role-admin role-instructor">
+            <h2>
+                <span class="en-only">Create New Course</span>
+                <span class="ar-only">إنشاء دورة جديدة</span>
+            </h2>
+            <div class="form-group">
+                <label>
+                    <span class="en-only">Course Title</span>
+                    <span class="ar-only">عنوان الدورة</span>
+                </label>
+                <input type="text" id="inpCourseTitle" placeholder="..." autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label>
+                    <span class="en-only">Description</span>
+                    <span class="ar-only">الوصف</span>
+                </label>
+                <input type="text" id="inpCourseDesc" placeholder="..." autocomplete="off">
+            </div>
+            <button id="btnCreateCourse" class="btn-primary ripple" style="margin-top: 1rem; width: 100%;">
+                <span class="en-only">Publish Course</span>
+                <span class="ar-only">نشر الدورة</span>
+            </button>
+        </aside>
+
+        <!-- Main Content Panel -->
+        <main class="main-content">
+
+            <!-- Dashboard Home View -->
+            <div id="viewHome">
+                <div class="section-header" style="margin-bottom: 2rem;">
+                    <h2>
+                        <span class="en-only">Learning Paths</span>
+                        <span class="ar-only">مسارات التعلم</span>
+                    </h2>
+                </div>
+                <div class="courses-grid" id="gridCourses">
+                    <!-- Cards are dynamically injected via JS -->
+                </div>
+            </div>
+
+            <!-- Detailed Course Navigator View -->
+            <div id="viewCourseDetail" class="glass course-details hidden">
+                <div style="display: flex; align-items: center; gap: 1.5rem; margin-bottom: 2rem;">
+                    <button id="btnBackToHome" class="btn-primary ripple"
+                        style="padding: 0.5rem; border-radius: 50%; min-width: 40px; height: 40px;">
+                        <span class="en-only">←</span>
+                        <span class="ar-only">→</span>
+                    </button>
+                    <h2 id="dispCourseTitle" style="font-size: 1.8rem; flex: 1;">Course Title goes here</h2>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; margin-bottom: 0.5rem; font-size: 0.9rem;">
+                    <span class="en-only">Overall Progress</span>
+                    <span class="ar-only">التقدم الإجمالي</span>
+                    <span id="dispProgressPercent">0%</span>
+                </div>
+                <div class="progress-wrapper" style="margin-bottom: 3rem;">
+                    <div class="progress-bar" id="dispCourseProgress"></div>
+                </div>
+
+                <!-- Create Module Section (Admin/Instructor) -->
+                <div class="glass role-admin role-instructor"
+                    style="margin-bottom: 3rem; padding: 1.5rem; background: rgba(77, 182, 214, 0.05); border: 1px dashed var(--primary);">
+                    <h3 style="margin-bottom: 1rem;">
+                        <span class="en-only">Add New Module</span>
+                        <span class="ar-only">إضافة وحدة جديدة</span>
+                    </h3>
+                    <div style="display: flex; gap: 1rem; align-items: center;">
+                        <input type="text" id="inpModuleTitle" style="flex: 1;" placeholder="...">
+                        <button id="btnAddModule" class="btn-primary ripple">
+                            <span class="en-only">+ Add Module</span>
+                            <span class="ar-only">+ إضافة وحدة</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="modules-container" id="listModules">
+                    <!-- Modules and Sub-lessons injected here via JS -->
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Modals -->
+
+    <!-- Global Add Content Modal (Admin/Instructor) -->
+    <div class="modal-overlay" id="modAddContent">
+        <div class="modal-card glass hover-3d">
+            <h3 class="en-only">Add Learning Content</h3>
+            <h3 class="ar-only">إضافة محتوى تعليمي</h3>
+
+            <input type="hidden" id="hdnModuleId">
+
+            <div class="form-group">
+                <label class="en-only">Content Type</label>
+                <label class="ar-only">نوع المحتوى</label>
+                <select id="inpContentType">
+                    <option value="lesson">Lesson (PDF/MP4) / درس</option>
+                    <option value="quiz">Interactive Quiz / اختبار</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="en-only">Title</label>
+                <label class="ar-only">العنوان</label>
+                <input type="text" id="inpContentTitle" placeholder="...">
+            </div>
+
+            <div class="form-group" id="fileAttachGroup">
+                <label class="en-only">Attachment (Simulation)</label>
+                <label class="ar-only">مرفق (محاكاة)</label>
+                <input type="file" id="inpContentFile" accept=".pdf,.mp4">
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-danger ripple" onclick="closeModal('modAddContent')">
+                    <span class="en-only">Cancel</span><span class="ar-only">إلغاء</span>
+                </button>
+                <button class="btn-primary ripple" id="btnSaveContent">
+                    <span class="en-only">Save Content</span><span class="ar-only">حفظ المحتوى</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Viewer Modal - Lesson -->
+    <div class="modal-overlay" id="modViewLesson">
+        <div class="modal-card glass" style="max-width: 800px; width: 95%;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h3 id="dispLessonTitle" style="margin:0;">Lesson Title</h3>
+                <button class="btn-danger ripple" onclick="closeModal('modViewLesson')"
+                    style="padding: 0.3rem 0.6rem;">X</button>
+            </div>
+
+            <div class="viewer-area">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                    style="color:var(--primary)">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    <polygon points="10 8 16 12 10 16 10 8"></polygon>
+                </svg>
+                <p class="en-only">Learning Materials Simulation Loaded.</p>
+                <p class="ar-only">تم تحميل مواد التعلم.</p>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-primary ripple" id="btnCompleteLesson" style="width:100%">
+                    <span class="en-only">Mark as Complete</span>
+                    <span class="ar-only">تحديد كمكتمل</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Viewer Modal - Quiz -->
+    <div class="modal-overlay" id="modViewQuiz">
+        <div class="modal-card glass">
+            <h3 id="dispQuizTitle" style="margin-bottom: 0.5rem;">Quiz Title</h3>
+            <p style="margin-bottom: 2rem; opacity: 0.8; font-size:0.9rem;">
+                <span class="en-only">Select the best answer to test your sustainability knowledge.</span>
+                <span class="ar-only">اختر أفضل إجابة لاختبار معرفتك في الاستدامة.</span>
+            </p>
+
+            <div style="margin-bottom: 2rem;">
+                <label class="quiz-option">
+                    <input type="radio" name="quizChoice" value="1">
+                    <span class="en-only">Sustainability promotes long-term ecological balance.</span>
+                    <span class="ar-only">الاستدامة تعزز التوازن البيئي على المدى الطويل.</span>
+                </label>
+                <label class="quiz-option">
+                    <input type="radio" name="quizChoice" value="2">
+                    <span class="en-only">Ignoring the environment is beneficial.</span>
+                    <span class="ar-only">تجاهل البيئة أمر مفيد.</span>
+                </label>
+                <label class="quiz-option">
+                    <input type="radio" name="quizChoice" value="3">
+                    <span class="en-only">Depleting resources fast is the best strategy.</span>
+                    <span class="ar-only">استنزاف الموارد بسرعة هو أفضل استراتيجية.</span>
+                </label>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-danger ripple" onclick="closeModal('modViewQuiz')">
+                    <span class="en-only">Close</span><span class="ar-only">إغلاق</span>
+                </button>
+                <button class="btn-primary ripple" id="btnSubmitQuiz">
+                    <span class="en-only">Submit Answers</span><span class="ar-only">تقديم الإجابات</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Script -->
+    <script>
+        /** 
+         * LSS State Management 
+         * using LocalStorage for persistence
+         */
+        const AppState = {
+            role: localStorage.getItem('sustain_lms_role') || 'student',
+            lang: localStorage.getItem('sustain_lms_lang') || 'en',
+            theme: localStorage.getItem('sustain_lms_theme') || 'light',
+            activeCourseId: null,
+            activeViewerItem: null,
+            courses: []
+        };
+
+        // Load courses or template
+        try {
+            const saved = localStorage.getItem('sustain_lms_courses');
+            AppState.courses = saved ? JSON.parse(saved) : initialData();
+        } catch (e) {
+            AppState.courses = initialData();
+        }
+
+        function initialData() {
+            return [{
+                id: 'course_' + Date.now(),
+                title: 'Introduction to Renewable Energy',
+                desc: 'A complete overview of modern solar and wind energy production systems designed for sustainable futures.',
+                modules: [
+                    {
+                        id: 'mod_1', title: 'Fundamentals of Solar Energy', items: [
+                            { id: 'item_1', title: 'Photovoltaic Systems Overview', type: 'lesson', file: 'solar_intro.pdf', completes: [] },
+                            { id: 'item_2', title: 'Solar Knowledge Check', type: 'quiz', completes: [] }
+                        ]
+                    }
+                ]
+            }];
+        }
+
+        function saveDb() {
+            localStorage.setItem('sustain_lms_courses', JSON.stringify(AppState.courses));
+        }
+
+        /** 
+         * Core Initialization 
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            // Setup controls
+            document.getElementById('selRole').value = AppState.role;
+
+            applyConfig();
+            bindEvents();
+            renderHome();
+        });
+
+        function applyConfig() {
+            // Body Attributes
+            document.body.setAttribute('data-theme', AppState.theme);
+            document.body.setAttribute('data-lang', AppState.lang);
+            document.body.setAttribute('data-role', AppState.role);
+            document.documentElement.setAttribute('dir', AppState.lang === 'ar' ? 'rtl' : 'ltr');
+
+            // Buttons
+            document.getElementById('btnLang').textContent = AppState.lang === 'en' ? 'AR' : 'EN';
+            document.getElementById('btnTheme').textContent = AppState.theme === 'light' ? '🌙' : '☀️';
+
+            // Sync specific state persistence
+            localStorage.setItem('sustain_lms_role', AppState.role);
+            localStorage.setItem('sustain_lms_lang', AppState.lang);
+            localStorage.setItem('sustain_lms_theme', AppState.theme);
+        }
+
+        function bindEvents() {
+            // Header Controls
+            document.getElementById('selRole').addEventListener('change', (e) => {
+                AppState.role = e.target.value;
+                applyConfig();
+                AppState.activeCourseId ? renderCourseDetail(AppState.activeCourseId) : renderHome();
+            });
+
+            document.getElementById('btnLang').addEventListener('click', () => {
+                AppState.lang = AppState.lang === 'en' ? 'ar' : 'en';
+                applyConfig();
+                AppState.activeCourseId ? renderCourseDetail(AppState.activeCourseId) : renderHome();
+            });
+
+            document.getElementById('btnTheme').addEventListener('click', () => {
+                AppState.theme = AppState.theme === 'light' ? 'dark' : 'light';
+                applyConfig();
+            });
+
+            // Navigation
+            document.getElementById('btnBackToHome').addEventListener('click', () => {
+                AppState.activeCourseId = null;
+                document.getElementById('viewCourseDetail').classList.add('hidden');
+                document.getElementById('viewHome').classList.remove('hidden');
+                renderHome();
+            });
+
+            // Creation
+            document.getElementById('btnCreateCourse').addEventListener('click', handleCreateCourse);
+            document.getElementById('btnAddModule').addEventListener('click', handleAddModule);
+
+            // Modal Events
+            document.getElementById('inpContentType').addEventListener('change', (e) => {
+                document.getElementById('fileAttachGroup').style.display = e.target.value === 'lesson' ? 'flex' : 'none';
+            });
+            document.getElementById('btnSaveContent').addEventListener('click', handleSaveContent);
+            document.getElementById('btnCompleteLesson').addEventListener('click', finishItem);
+            document.getElementById('btnSubmitQuiz').addEventListener('click', submitQuiz);
+        }
+
+        /**
+         * Logic & Renderers
+         */
+        function calcProgress(course) {
+            let total = 0, completed = 0;
+            course.modules.forEach(m => m.items.forEach(i => {
+                total++;
+                if (i.completes.includes('mock_user')) completed++;
+            }));
+            return total === 0 ? 0 : Math.round((completed / total) * 100);
+        }
+
+        function renderHome() {
+            const grid = document.getElementById('gridCourses');
+            grid.innerHTML = '';
+
+            AppState.courses.forEach((course, idx) => {
+                const prog = calcProgress(course);
+                const delay = (idx * 0.2) + 's';
+                const el = document.createElement('div');
+                el.className = 'course-card glass hover-3d floating';
+                el.style.animationDelay = delay;
+
+                el.innerHTML = `
+                    <h3>${sanitize(course.title)}</h3>
+                    <p style="font-size:0.9rem; opacity:0.8; flex:1;">${sanitize(course.desc)}</p>
+                    <div class="course-meta">
+                        <span>${course.modules.length} ${(AppState.lang === 'en' ? 'Modules' : 'وحدات')}</span>
+                        <span>${prog}%</span>
+                    </div>
+                    <div class="progress-wrapper">
+                        <div class="progress-bar" style="width: ${prog}%"></div>
+                    </div>
+                    ${AppState.role === 'admin' ? `
+                    <div class="card-actions manage-only">
+                        <button class="btn-danger ripple" onclick="event.stopPropagation(); deleteCourse('${course.id}')" style="padding: 0.4rem 0.8rem; font-size:0.8rem;">
+                            ${AppState.lang === 'en' ? 'Remove Course' : 'إزالة الدورة'}
+                        </button>
+                    </div>` : ''}
+                `;
+
+                el.onclick = () => openCourse(course.id);
+                grid.appendChild(el);
+            });
+        }
+
+        function openCourse(id) {
+            AppState.activeCourseId = id;
+            document.getElementById('viewHome').classList.add('hidden');
+            document.getElementById('viewCourseDetail').classList.remove('hidden');
+            renderCourseDetail(id);
+        }
+
+        function renderCourseDetail(id) {
+            const course = AppState.courses.find(c => c.id === id);
+            if (!course) return;
+
+            document.getElementById('dispCourseTitle').textContent = course.title;
+
+            const prog = calcProgress(course);
+            // small delay for animation trigger
+            setTimeout(() => {
+                document.getElementById('dispCourseProgress').style.width = prog + '%';
+                document.getElementById('dispProgressPercent').textContent = prog + '%';
+            }, 100);
+
+            const list = document.getElementById('listModules');
+            list.innerHTML = '';
+
+            course.modules.forEach(m => {
+                const mBox = document.createElement('div');
+                mBox.className = 'module-block glass hover-3d';
+                // remove 3d tilt for container, keep layout
+                mBox.classList.remove('hover-3d');
+                mBox.style.transform = 'none';
+
+                let itemsHtml = m.items.map(item => {
+                    const ok = item.completes.includes('mock_user');
+                    return `
+                        <div class="lesson-item" onclick="viewContent('${m.id}', '${item.id}')">
+                            <div class="lesson-title-area">
+                                <div class="status-circle ${ok ? 'completed' : ''}"></div>
+                                <span style="font-weight:600; font-size:1.05rem">
+                                    ${item.type === 'quiz' ? '💡' : '📄'} ${sanitize(item.title)}
+                                </span>
+                            </div>
+                            <div class="manage-only" onclick="event.stopPropagation()">
+                                <button class="btn-danger ripple" onclick="deleteItem('${m.id}', '${item.id}')" style="padding: 0.3rem 0.6rem; font-size:0.8rem;">
+                                    ${AppState.lang === 'en' ? 'Delete' : 'حذف'}
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                mBox.innerHTML = `
+                    <div class="module-header">
+                        <h4>${sanitize(m.title)}</h4>
+                        <button class="btn-primary ripple manage-only" onclick="showAddContent('${m.id}')" style="padding: 0.4rem 0.8rem; font-size:0.9rem;">
+                            ${AppState.lang === 'en' ? '+ Add Lesson/Quiz' : '+ إضافة درس/اختبار'}
+                        </button>
+                    </div>
+                    <div class="lesson-list">
+                        ${itemsHtml}
+                    </div>
+                `;
+                list.appendChild(mBox);
+            });
+        }
+
+        /**
+         * Actions & Controllers
+         */
+        function handleCreateCourse() {
+            const ti = document.getElementById('inpCourseTitle').value.trim();
+            const de = document.getElementById('inpCourseDesc').value.trim();
+            if (!ti) return promptFeedback('Title required!', 'العنوان مطلوب!');
+
+            AppState.courses.unshift({
+                id: 'course_' + Date.now(),
+                title: ti,
+                desc: de,
+                modules: []
+            });
+            saveDb();
+            document.getElementById('inpCourseTitle').value = '';
+            document.getElementById('inpCourseDesc').value = '';
+            renderHome();
+        }
+
+        function handleAddModule() {
+            const title = document.getElementById('inpModuleTitle').value.trim();
+            if (!title) return promptFeedback('Enter module title.', 'أدخل عنوان الوحدة.');
+
+            const c = AppState.courses.find(x => x.id === AppState.activeCourseId);
+            c.modules.push({
+                id: 'mod_' + Date.now(),
+                title: title,
+                items: []
+            });
+            saveDb();
+            document.getElementById('inpModuleTitle').value = '';
+            renderCourseDetail(AppState.activeCourseId);
+        }
+
+        function deleteCourse(id) {
+            if (confirm(AppState.lang === 'en' ? 'Delete course?' : 'هل تريد حذف الدورة؟')) {
+                AppState.courses = AppState.courses.filter(c => c.id !== id);
+                saveDb();
+                renderHome();
+            }
+        }
+
+        function deleteItem(mId, itemId) {
+            if (confirm(AppState.lang === 'en' ? 'Delete content?' : 'حذف المحتوى؟')) {
+                const c = AppState.courses.find(x => x.id === AppState.activeCourseId);
+                const m = c.modules.find(x => x.id === mId);
+                m.items = m.items.filter(x => x.id !== itemId);
+                saveDb();
+                renderCourseDetail(AppState.activeCourseId);
+            }
+        }
+
+        /* Modals & Content Viewing */
+        function showAddContent(mId) {
+            document.getElementById('hdnModuleId').value = mId;
+            document.getElementById('inpContentTitle').value = '';
+            document.getElementById('inpContentFile').value = '';
+            document.getElementById('modAddContent').classList.add('active');
+        }
+
+        function handleSaveContent() {
+            const mId = document.getElementById('hdnModuleId').value;
+            const type = document.getElementById('inpContentType').value;
+            const title = document.getElementById('inpContentTitle').value.trim();
+            const file = document.getElementById('inpContentFile').files[0];
+
+            if (!title) return promptFeedback('Title required.', 'العنوان مطلوب.');
+
+            if (type === 'lesson') {
+                if (file && !file.name.match(/\.(pdf|mp4)$/i)) {
+                    return promptFeedback('Allowed formats: PDF, MP4', 'الصيغ المسموحة: PDF, MP4');
+                }
+            }
+
+            const c = AppState.courses.find(x => x.id === AppState.activeCourseId);
+            const m = c.modules.find(x => x.id === mId);
+
+            m.items.push({
+                id: 'item_' + Date.now(),
+                title: title,
+                type: type,
+                file: file ? file.name : null,
+                completes: []
+            });
+
+            saveDb();
+            closeModal('modAddContent');
+            renderCourseDetail(AppState.activeCourseId);
+        }
+
+        function viewContent(mId, itemId) {
+            const c = AppState.courses.find(x => x.id === AppState.activeCourseId);
+            const m = c.modules.find(x => x.id === mId);
+            const item = m.items.find(x => x.id === itemId);
+
+            AppState.activeViewerItem = item;
+
+            if (item.type === 'lesson') {
+                document.getElementById('dispLessonTitle').textContent = item.title;
+                document.getElementById('modViewLesson').classList.add('active');
+            } else {
+                document.getElementById('dispQuizTitle').textContent = item.title;
+                // reset quiz ui
+                const checked = document.querySelector('input[name="quizChoice"]:checked');
+                if (checked) checked.checked = false;
+                document.getElementById('modViewQuiz').classList.add('active');
+            }
+        }
+
+        function finishItem() {
+            if (AppState.role === 'student' && AppState.activeViewerItem) {
+                if (!AppState.activeViewerItem.completes.includes('mock_user')) {
+                    AppState.activeViewerItem.completes.push('mock_user');
+                    saveDb();
+                    renderCourseDetail(AppState.activeCourseId);
+                }
+            }
+            closeModal('modViewLesson');
+        }
+
+        function submitQuiz() {
+            const picked = document.querySelector('input[name="quizChoice"]:checked');
+            if (!picked) return promptFeedback('Please select an answer!', 'الرجاء اختيار إجابة!');
+
+            if (AppState.role === 'student' && AppState.activeViewerItem) {
+                if (!AppState.activeViewerItem.completes.includes('mock_user')) {
+                    AppState.activeViewerItem.completes.push('mock_user');
+                    saveDb();
+                    renderCourseDetail(AppState.activeCourseId);
+                }
+            }
+            closeModal('modViewQuiz');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+            if (id === 'modViewLesson' || id === 'modViewQuiz') {
+                AppState.activeViewerItem = null;
+            }
+        }
+
+        /* Utilities */
+        function sanitize(str) {
+            const temp = document.createElement('div');
+            temp.textContent = str;
+            return temp.innerHTML;
+        }
+
+        function promptFeedback(en, ar) {
+            alert(AppState.lang === 'en' ? en : ar);
+        }
+    </script>
+</body>
+
+</html>
